@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Reorder Planner (sample data)</title>
+<style>
+:root{--ink:#16243a;--mut:#5a6779;--line:#dde3ea;--bg:#f5f7f9;--card:#fff;--ac:#1f5f8b;--ac2:#a9cbe0;--red:#b42318;--redb:#fde8e6;--amb:#8a4b00;--ambb:#fdf0d2;--grn:#0b6b4a;--grnb:#dcf3e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1220px;margin:0 auto;padding:28px 20px 48px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}.sub{color:var(--mut);margin:0;max-width:70ch}
+.flag{display:inline-block;background:var(--ambb);color:var(--amb);font-weight:600;font-size:13px;padding:4px 10px;border-radius:6px;margin-bottom:14px}
+.head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+label{font-size:13px;color:var(--mut);display:block}input{font:inherit;color:#174ea6;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.say{font-size:20px;font-weight:600;margin:0 0 14px;text-wrap:balance}
+.k{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 22px}.k div span{display:block;color:var(--mut);font-size:13px}.k b{font-size:24px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}button{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:7px;cursor:pointer}
+button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.sp{margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th{font-size:13px;color:var(--mut);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:0}.r{text-align:right}.nw{white-space:nowrap}
+td small{color:var(--mut);display:block;font-size:13px}
+.st{font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;white-space:nowrap}.late{background:var(--redb);color:var(--red)}.week{background:var(--ambb);color:var(--amb)}.ok{background:var(--grnb);color:var(--grn)}
+.tl{position:relative;height:22px;min-width:270px;background:#f0f3f6;border-radius:4px;overflow:hidden}.tl i{position:absolute;top:0;bottom:0}.h{background:var(--ac)}.o{background:var(--ac2)}.cl{background:repeating-linear-gradient(135deg,#8b97a655 0 4px,transparent 4px 8px)}.mk{width:3px;background:var(--red)}
+.ax{position:relative;height:16px;min-width:270px}.ax span{position:absolute;transform:translateX(-50%);font-weight:500;font-size:12px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mut);font-size:13px;margin:10px 0 0}.lg i{display:inline-block;width:14px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.warn{color:var(--red);font-size:13.5px;max-width:230px}.note{color:var(--mut);font-size:13.5px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:0 0 16px}
+#inputs td{padding:6px}#inputs td input{min-width:74px;text-align:right}#inputs td input[type=date]{min-width:136px}#inputs td:first-child{padding-left:12px;min-width:170px}#count td input{width:96px;text-align:right}
+details{margin-top:22px}summary{cursor:pointer;font-weight:600}details li{margin:5px 0;max-width:80ch}footer{margin-top:26px;color:var(--mut);font-size:13.5px}[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<span class="flag">Sample data: products, suppliers and numbers are invented</span>
+<div class="head"><div><h1>Reorder Planner</h1><p class="sub">When each product runs out, when to order it, and how much to order.</p></div>
+<label>Plan date<input type="date" id="today"></label></div>
+<p class="say" id="say" aria-live="polite"></p><div class="k" id="k"></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="plan">Plan</button><button role="tab" data-t="inputs">Edit inputs</button><button role="tab" data-t="count">Stock count</button><button class="sp" id="csv">Download CSV</button></div>
+<section id="plan"><div class="card"><table><thead><tr><th>Product</th><th>Status</th><th>Order by</th><th class="r">Quantity</th><th class="r">Value</th><th>Stock cover<div class="ax" id="ax"></div></th><th>Check</th></tr></thead><tbody id="pb"></tbody></table></div>
+<p class="lg"><span><i class="h"></i>On hand</span><span><i class="o"></i>Open order</span><span><i class="mk" style="width:4px"></i>Order by</span><span><i class="cl" style="background-color:#eef1f4"></i>Factory holiday</span></p></section>
+<section id="inputs" hidden><div class="set" id="set"></div><div class="card"><table><thead><tr id="ih"></tr></thead><tbody id="ib"></tbody></table></div><p class="note">Changes recalculate the plan straight away. Refresh the page to go back to the sample.</p></section>
+<section id="count" hidden><p class="sub" id="cs" style="margin-bottom:12px"></p><div class="card"><table><thead><tr><th>Product</th><th>Location</th><th class="r">System</th><th class="r">Counted</th><th class="r">Difference</th><th class="r">Value</th><th>Action</th></tr></thead><tbody id="cb"></tbody></table></div></section>
+<details><summary>How the plan is calculated</summary><ul>
+<li>Daily demand is the last 30 days of sales divided by 30, plus a season uplift.</li>
+<li>Run-out date uses stock on hand plus the open order, assuming that order arrives as planned.</li>
+<li>Order-by date is the run-out date minus production, transit and safety days.</li>
+<li>If production would run into the factory holiday, the order moves forward so it finishes first.</li>
+<li>Quantity covers lead time, safety stock and one order cycle. It never goes below the MOQ and is rounded up to full cartons.</li>
+<li>If the MOQ would leave more than the maximum days of stock on arrival, the plan says to negotiate it.</li></ul></details>
+<footer>Prepared by Hyka Virtasari with Claude.</footer></div>
+<script>
+const DAY=864e5,$=i=>document.getElementById(i),P=s=>Date.parse(s+'T00:00:00Z')/DAY,
+fd=n=>new Date(n*DAY).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),nf=n=>Math.round(n).toLocaleString('en-US'),us=n=>(n<0?'-$':'$')+nf(Math.abs(n));
+const S={today:'2026-12-17',safety:14,cycle:30,max:90,alert:7,hs:'2027-01-30',he:'2027-02-20'};
+const SL={safety:'Safety stock (days)',cycle:'Days between orders',max:'Maximum stock (days)',alert:'Alert window (days)',hs:'Factory holiday starts',he:'Factory holiday ends'};
+const C=['sold','up','a','b','oo','eta','prod','tr','moq','ctn','cost'],CL=['Sold, last 30 days','Season uplift %','Warehouse A','Warehouse B','On order','Open order arrives','Production days','Transit days','MOQ','Carton size','Unit cost $'];
+const D=[['SKU-01','Vitamin C serum 30 ml','Supplier A',620,15,850,300,0,'',25,18,500,50,3.2],['SKU-02','Eye serum 15 ml','Supplier A',410,10,60,100,1000,'2026-12-29',25,18,500,50,2.9],['SKU-03','Night cream 50 ml','Supplier B',285,10,900,340,0,'',30,18,300,24,4.1],['SKU-04','Gel cleanser 150 ml','Supplier B',540,5,800,450,0,'',30,18,500,24,2.4],['SKU-05','Face oil 30 ml','Supplier C',95,0,400,210,0,'',28,18,500,50,3.6],['SKU-06','LED face mask','Supplier D',34,20,40,12,60,'2027-01-20',20,9,50,10,64],['SKU-07','Facial roller','Supplier D',160,20,700,280,0,'',15,18,200,40,1.8],['SKU-08','Sheet mask, 5 pack','Supplier C',730,25,1100,400,2000,'2027-01-04',20,18,1000,100,1.35],['SKU-09','Lip treatment 10 ml','Supplier A',220,10,1000,480,0,'',25,18,300,50,1.7],['SKU-10','Gift set, holiday','Supplier B',180,-60,320,100,0,'',30,18,200,12,11.5]]
+.map(r=>{const o={sku:r[0],name:r[1],sup:r[2]};C.forEach((c,i)=>o[c]=r[i+3]);o.ca=o.a;o.cb=o.b;return o});
+D[0].ca=838;D[3].cb=462;D[5].ca=39;D[7].ca=1080;
+function calc(o){const t=P(S.today),L=o.prod+o.tr,f=o.sold/30*(1+o.up/100),hand=o.a+o.b,pos=hand+o.oo;
+ if(!(f>0))return{o,none:1,hand,q:0,val:0,st:'ok',chk:'No sales, so no order planned',fin:1e9};
+ const run=t+Math.floor(pos/f+1e-9),by=run-L-S.safety,hs=P(S.hs),he=P(S.he),fin=by+o.prod>hs&&by<he?Math.min(by,hs-o.prod):by,
+ at=Math.max(0,pos-f*Math.max(0,fin-t)),need=Math.max(o.moq,f*(L+S.safety+S.cycle)-at),q=Math.ceil(need/o.ctn-1e-9)*o.ctn,cov=(Math.max(0,at-f*L)+q)/f,hr=t+Math.floor(hand/f+1e-9);
+ const st=fin<t?'late':fin<=t+S.alert?'week':'ok';
+ const chk=o.oo>0&&o.eta&&hr<P(o.eta)?`Runs out ${fd(hr)}, before the open order lands ${fd(P(o.eta))}`:cov>S.max?`Order covers ${nf(cov)} days. Negotiate the MOQ`:fin<by?'Moved forward, before the factory holiday':'';
+ const gap=chk.startsWith('Runs');return{o,f,hand,run,by,fin,q,val:q*o.cost,cov,hr,st,chk,gap,lab:gap&&st=='ok'?'Stock gap':N[st],cls:gap?'late':st}}
+const N={late:'Late: expedite',week:'Order this week',ok:'On track'},SP=200;
+let R=[];
+function draw(){const t=P(S.today),pc=n=>Math.max(0,Math.min(100,(n-t)/SP*100));R=D.map(calc);
+ const l=R.filter(r=>r.st=='late'),w=R.filter(r=>r.st=='week'),g=R.filter(r=>r.gap),due=[...l,...w],n=(c,s,p)=>c+' '+(c==1?s:p);
+ $('say').textContent=due.length?`${l.length&&w.length?n(l.length,'order is','orders are')+' late and '+n(w.length,'is','are')+' due this week':l.length?n(l.length,'order is','orders are')+' late':n(w.length,'order is','orders are')+' due this week'}${g.length?`. ${n(g.length,'product','products')} will run out before the open order lands.`:'.'}`:'No orders are due this week.';
+ $('k').innerHTML=[['Value to order now',us(due.reduce((a,r)=>a+r.val,0))],['Orders due in 30 days',R.filter(r=>r.fin<=t+30).length],['MOQs to negotiate',R.filter(r=>r.chk.includes('Negotiate')).length],['Units in stock',nf(R.reduce((a,r)=>a+r.hand,0))]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ $('ax').innerHTML=[50,100,150].map(d=>`<span style="left:${d/SP*100}%">${d} days</span>`).join('');
+ const hs=pc(P(S.hs)),he=pc(P(S.he));
+ $('pb').innerHTML=[...R].sort((a,b)=>a.fin-b.fin).map(r=>r.none?`<tr><td><b>${r.o.name}</b></td><td colspan="5">No order planned</td><td>${r.chk}</td></tr>`:`<tr><td class="nw"><b>${r.o.name}</b><small>${r.o.sku}, ${r.o.sup}</small></td><td><span class="st ${r.cls}">${r.lab}</span></td><td class="nw">${fd(r.fin)}<small>Runs out ${fd(r.run)}</small></td><td class="r">${nf(r.q)}</td><td class="r">${us(r.val)}</td><td><div class="tl" role="img" aria-label="On hand lasts to ${fd(r.hr)}, with open order to ${fd(r.run)}"><i class="h" style="left:0;width:${pc(r.hr)}%"></i><i class="o" style="left:${pc(r.hr)}%;width:${pc(r.run)-pc(r.hr)}%"></i><i class="cl" style="left:${hs}%;width:${he-hs}%"></i><i class="mk" style="left:${pc(r.fin)}%"></i></div></td><td class="${r.gap?'warn':'note'}" style="min-width:190px">${r.chk}</td></tr>`).join('');
+ let abs=0,sys=0,bad=0,h='';D.forEach((o,i)=>[['a','ca','Warehouse A'],['b','cb','Warehouse B']].forEach(([s,c,nm])=>{const d=o[c]-o[s];abs+=Math.abs(d);sys+=o[s];if(d)bad++;h+=`<tr><td><b>${o.name}</b></td><td class="nw">${nm}</td><td class="r">${nf(o[s])}</td><td class="r"><input type="number" min="0" aria-label="Counted, ${o.name}, ${nm}" data-i="${i}" data-c="${c}" value="${o[c]}"></td><td class="r">${d>0?'+':''}${nf(d)}</td><td class="r">${us(d*o.cost)}</td><td>${d?(d<0?'Recount, then check shipments':'Recount, then check receipts'):'<span class="note">Matches</span>'}</td></tr>`}));
+ $('cs').textContent=`${bad} of ${D.length*2} counts don't match the system. Unit accuracy is ${(sys?Math.max(0,100-abs/sys*100):100).toFixed(1)}%.`;
+ $('cb').innerHTML=h}
+$('today').value=S.today;$('set').innerHTML=Object.keys(SL).map(k=>`<label>${SL[k]}<input data-s="${k}" type="${k[0]=='h'?'date':'number'}" min="0" value="${S[k]}"></label>`).join('');
+$('ih').innerHTML='<th>Product</th>'+CL.map(c=>`<th class="r">${c}</th>`).join('');
+$('ib').innerHTML=D.map((o,i)=>`<tr><td><b>${o.name}</b></td>${C.map((c,j)=>`<td><input aria-label="${CL[j]}, ${o.name}" data-i="${i}" data-c="${c}" type="${c=='eta'?'date':'number'}" ${c=='up'?'min="-100"':c=='ctn'?'min="1"':'min="0"'} step="any" value="${o[c]}"></td>`).join('')}</tr>`).join('');
+document.addEventListener('change',e=>{const x=e.target,d=x.dataset;if(x.id!='today'&&!d.s&&!d.c)return;
+ const date=x.type=='date';let v=x.value;if(!date){v=Number(v);if(x.value===''||!isFinite(v)||v<Number(x.min)){x.value=d.s?S[d.s]:D[d.i][d.c];return}}else if(!v&&d.c!='eta'){x.value=d.s?S[d.s]:S.today;return}
+ if(x.id=='today')S.today=v;else if(d.s)S[d.s]=v;else D[d.i][d.c]=v;draw()});
+const tabs=[...document.querySelectorAll('[role=tab]')];function show(t){tabs.forEach(b=>{b.setAttribute('aria-selected',b.dataset.t==t);$(b.dataset.t).hidden=b.dataset.t!=t})}tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('csv').onclick=()=>{const q=x=>'"'+String(x).replace(/"/g,'""')+'"',iso=n=>new Date(n*DAY).toISOString().slice(0,10),rows=[['SKU','Product','Supplier','Status','Run-out date','Order by','Quantity','Value USD','Check'],...R.filter(r=>!r.none).map(r=>[r.o.sku,r.o.name,r.o.sup,r.lab,iso(r.run),iso(r.fin),r.q,r.val.toFixed(2),r.chk])];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='reorder-plan-sample.csv';a.click()};
+show('plan');draw();
+</script></body></html>
